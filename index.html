@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Poesias autorais de Luiz Costa de Farias, o Rouxinol do Nordeste.">
+  <title>Poesias do Rouxinol do Nordeste</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Página inicial">
+      <span class="brand-kicker">UM ESPAÇO PARA A POESIA</span>
+      <span class="brand-title">Poesias do<br><em>Rouxinol do Nordeste</em></span>
+    </a>
+    <nav aria-label="Navegação principal">
+      <a href="#poemas">Poemas</a>
+      <a href="#autor">O autor</a>
+      <button class="nav-login" id="open-login">Área do autor</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <p class="eyebrow">PALAVRAS • SENTIMENTOS • NORDESTE</p>
+      <h1>Onde a alma<br>encontra palavras.</h1>
+      <p class="hero-copy">Um lugar para compartilhar versos, lembranças e sentimentos em forma de poesia.</p>
+      <a class="text-link" href="#poemas">Conheça os poemas <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <section class="poems-section" id="poemas">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ACERVO LITERÁRIO</p>
+          <h2>Poemas</h2>
+        </div>
+        <p class="section-note">Versos escritos por Luiz Costa de Farias.</p>
+      </div>
+      <div id="poem-list" class="poem-list">
+        <p class="empty-state">Os primeiros poemas serão publicados em breve.</p>
+      </div>
+    </section>
+
+    <section class="author-section" id="autor">
+      <p class="eyebrow">QUEM ESCREVE</p>
+      <h2>Luiz Costa de Farias</h2>
+      <p class="author-signature">Rouxinol do Nordeste</p>
+      <p class="author-copy">A poesia é uma forma de guardar o que o tempo não consegue levar. Neste espaço, Luiz compartilha seus poemas autorais e um pouco do olhar com que observa o mundo.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Poesias do Rouxinol do Nordeste</span>
+    <span>© <span id="year"></span> Luiz Costa de Farias</span>
+  </footer>
+
+  <dialog id="login-dialog" class="modal">
+    <form id="login-form" class="modal-card">
+      <button type="button" class="modal-close" id="close-login" aria-label="Fechar">×</button>
+      <p class="eyebrow">ACESSO RESTRITO</p>
+      <h2>Área do autor</h2>
+      <label for="username">Nome de usuário</label>
+      <input id="username" name="username" autocomplete="username" required placeholder="Seu nome de usuário">
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+      <button class="button button-dark" type="submit">Entrar</button>
+      <p id="login-message" class="form-message" role="status"></p>
+      <p class="small-note">A área administrativa será ativada após a configuração segura do Supabase.</p>
+    </form>
+  </dialog>
+
+  <dialog id="admin-dialog" class="modal">
+    <section class="modal-card admin-card">
+      <button type="button" class="modal-close" id="close-admin" aria-label="Fechar">×</button>
+      <p class="eyebrow">PAINEL DE PUBLICAÇÃO</p>
+      <h2>Novo poema</h2>
+      <form id="poem-form">
+        <input id="poem-id" type="hidden">
+        <label for="poem-title">Título</label>
+        <input id="poem-title" required maxlength="140" placeholder="Título do poema">
+        <label for="poem-body">Poema</label>
+        <textarea id="poem-body" required rows="10" placeholder="Escreva seu poema aqui. Preserve as quebras de linha."></textarea>
+        <label class="checkbox-label"><input type="checkbox" id="poem-published" checked> Publicar no site</label>
+        <button class="button button-dark" id="save-poem-button" type="submit">Publicar poema</button>
+        <button class="text-button" id="cancel-edit" type="button" hidden>Cancelar edição</button>
+      </form>
+      <p id="admin-message" class="form-message" role="status"></p>
+      <div class="admin-poems-wrap"><h3 class="admin-list-title">Poemas cadastrados</h3><div id="admin-poems"><p class="small-note">Carregando...</p></div></div>
+      <button id="logout" class="text-button" type="button">Sair do painel</button>
+    </section>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
