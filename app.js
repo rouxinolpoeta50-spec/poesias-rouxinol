@@ -1,24 +1,21 @@
-/* Frontend do Poesias do Rouxinol do Nordeste.
-   Use somente a chave publishable do Supabase neste arquivo.
-   Nunca coloque aqui uma chave service_role ou secret. */
+/* Poesias do Rouxinol do Nordeste - app.js */
+"use strict";
+
 const SUPABASE_URL = "https://snuctmcnovicmwvkoihz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zdU-KXy5kbiJ263c8DxP2w_kVgmqN09";
 const ADMIN_USERNAME = "LuizCosta1950";
 const ADMIN_EMAIL = "luissousa0108@gmail.com";
 const ADMIN_UID = "be76856a-e0d7-4d15-9abf-040355fc7826";
 
-const $ = (id) => document.getElementById(id);
-$("year").textContent = new Date().getFullYear();
+const byId = (id) => document.getElementById(id);
+const loginDialog = byId("login-dialog");
+const adminDialog = byId("admin-dialog");
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const loginDialog = $("login-dialog");
-const adminDialog = $("admin-dialog");
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+byId("year").textContent = new Date().getFullYear();
 
-$("open-login").addEventListener("click", async () => {
-  const { data, error } = await supabase.auth.getSession();
+byId("open-login").addEventListener("click", async () => {
+  const { data, error } = await supabaseClient.auth.getSession();
   if (!error && data.session && data.session.user.id === ADMIN_UID) {
     await openAdmin();
   } else {
@@ -26,17 +23,17 @@ $("open-login").addEventListener("click", async () => {
   }
 });
 
-$("close-login").addEventListener("click", () => loginDialog.close());
-$("close-admin").addEventListener("click", () => adminDialog.close());
+byId("close-login").addEventListener("click", () => loginDialog.close());
+byId("close-admin").addEventListener("click", () => adminDialog.close());
 
 async function isAdmin() {
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await supabaseClient.auth.getSession();
   return !error && !!data.session && data.session.user.id === ADMIN_UID;
 }
 
 async function loadPublicPoems() {
-  const list = $("poem-list");
-  const { data, error } = await supabase
+  const list = byId("poem-list");
+  const { data, error } = await supabaseClient
     .from("poems")
     .select("id,title,body,created_at")
     .eq("published", true)
@@ -47,7 +44,7 @@ async function loadPublicPoems() {
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     list.innerHTML = '<p class="empty-state">Os primeiros poemas serão publicados em breve.</p>';
     return;
   }
@@ -111,7 +108,7 @@ function showPoem(poem) {
 
 async function openAdmin() {
   if (!(await isAdmin())) {
-    $("admin-message").textContent = "Acesso não autorizado.";
+    byId("admin-message").textContent = "Acesso não autorizado.";
     return;
   }
   resetForm();
@@ -119,12 +116,12 @@ async function openAdmin() {
   adminDialog.showModal();
 }
 
-$("login-form").addEventListener("submit", async (event) => {
+byId("login-form").addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const username = $("username").value.trim();
-  const password = $("password").value;
-  const message = $("login-message");
+  const username = byId("username").value.trim();
+  const password = byId("password").value;
+  const message = byId("login-message");
   message.textContent = "Verificando acesso...";
 
   if (username.toLowerCase() !== ADMIN_USERNAME.toLowerCase()) {
@@ -132,70 +129,70 @@ $("login-form").addEventListener("submit", async (event) => {
     return;
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: ADMIN_EMAIL,
     password
   });
 
   if (error || !data.user || data.user.id !== ADMIN_UID) {
-    if (data.user) await supabase.auth.signOut();
+    if (data && data.user) await supabaseClient.auth.signOut();
     message.textContent = "Não foi possível entrar. Confira o usuário e a senha.";
     return;
   }
 
   message.textContent = "";
-  $("password").value = "";
+  byId("password").value = "";
   loginDialog.close();
   await openAdmin();
 });
 
 function resetForm() {
-  $("poem-form").reset();
-  $("poem-id").value = "";
-  $("poem-published").checked = true;
-  $("save-poem-button").textContent = "Publicar poema";
-  $("cancel-edit").hidden = true;
+  byId("poem-form").reset();
+  byId("poem-id").value = "";
+  byId("poem-published").checked = true;
+  byId("save-poem-button").textContent = "Publicar poema";
+  byId("cancel-edit").hidden = true;
 }
 
-$("cancel-edit").addEventListener("click", resetForm);
+byId("cancel-edit").addEventListener("click", resetForm);
 
-$("poem-form").addEventListener("submit", async (event) => {
+byId("poem-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  $("admin-message").textContent = "Salvando...";
+  byId("admin-message").textContent = "Salvando...";
 
   if (!(await isAdmin())) {
-    $("admin-message").textContent = "Sua sessão expirou. Entre novamente.";
+    byId("admin-message").textContent = "Sua sessão expirou. Entre novamente.";
     return;
   }
 
-  const id = $("poem-id").value;
+  const id = byId("poem-id").value;
   const record = {
-    title: $("poem-title").value.trim(),
-    body: $("poem-body").value.trim(),
-    published: $("poem-published").checked,
+    title: byId("poem-title").value.trim(),
+    body: byId("poem-body").value.trim(),
+    published: byId("poem-published").checked,
     updated_at: new Date().toISOString()
   };
 
   const result = id
-    ? await supabase.from("poems").update(record).eq("id", id)
-    : await supabase.from("poems").insert(record);
+    ? await supabaseClient.from("poems").update(record).eq("id", id)
+    : await supabaseClient.from("poems").insert(record);
 
   if (result.error) {
-    $("admin-message").textContent = "Erro ao salvar. Verifique as permissões do banco.";
+    byId("admin-message").textContent = "Erro ao salvar. Verifique as permissões do banco.";
     return;
   }
 
-  $("admin-message").textContent = id ? "Poema atualizado." : "Poema publicado.";
+  byId("admin-message").textContent = id ? "Poema atualizado." : "Poema publicado.";
   resetForm();
   await loadAdminPoems();
   await loadPublicPoems();
 });
 
 async function loadAdminPoems() {
-  const box = $("admin-poems");
+  const box = byId("admin-poems");
   box.replaceChildren();
 
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from("poems")
     .select("id,title,body,published,created_at")
     .order("created_at", { ascending: false });
@@ -205,7 +202,7 @@ async function loadAdminPoems() {
     return;
   }
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     box.textContent = "Você ainda não cadastrou poemas.";
     return;
   }
@@ -228,33 +225,33 @@ async function loadAdminPoems() {
     edit.className = "text-button";
     edit.textContent = "Editar";
     edit.addEventListener("click", () => {
-      $("poem-id").value = poem.id;
-      $("poem-title").value = poem.title;
-      $("poem-body").value = poem.body;
-      $("poem-published").checked = poem.published;
-      $("save-poem-button").textContent = "Salvar alterações";
-      $("cancel-edit").hidden = false;
-      $("poem-title").focus();
+      byId("poem-id").value = poem.id;
+      byId("poem-title").value = poem.title;
+      byId("poem-body").value = poem.body;
+      byId("poem-published").checked = poem.published;
+      byId("save-poem-button").textContent = "Salvar alterações";
+      byId("cancel-edit").hidden = false;
+      byId("poem-title").focus();
     });
 
     const remove = document.createElement("button");
     remove.className = "text-button delete-button";
     remove.textContent = "Excluir";
     remove.addEventListener("click", async () => {
-      if (!confirm(`Excluir o poema “${poem.title}”?`)) return;
+      if (!confirm("Deseja excluir o poema “" + poem.title + "”?")) return;
 
-      const { error: deleteError } = await supabase
+      const { error: deleteError } = await supabaseClient
         .from("poems")
         .delete()
         .eq("id", poem.id);
 
       if (deleteError) {
-        $("admin-message").textContent = "Não foi possível excluir.";
+        byId("admin-message").textContent = "Não foi possível excluir.";
         return;
       }
 
-      $("admin-message").textContent = "Poema excluído.";
-      if ($("poem-id").value === poem.id) resetForm();
+      byId("admin-message").textContent = "Poema excluído.";
+      if (byId("poem-id").value === poem.id) resetForm();
       await loadAdminPoems();
       await loadPublicPoems();
     });
@@ -265,8 +262,8 @@ async function loadAdminPoems() {
   });
 }
 
-$("logout").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+byId("logout").addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
   adminDialog.close();
   resetForm();
 });
